@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ПДД РФ — Раздел 19: 3D-тренажёр световых приборов</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Onest:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://googleapis.com" />
   <style>
     :root {
       --bg: #070b14;
@@ -59,6 +59,7 @@
       background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
       color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
       cursor: pointer; display: flex; align-items: center; justify-content: space-between; text-align: left; gap: 6px;
+      touch-action: manipulation;
     }
     .led { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.2); flex-shrink: 0; }
     .btn.on-green { background: rgba(16,185,129,0.22); border-color: var(--green); }
@@ -110,11 +111,13 @@
       </div>
       <button class="exam-fab" id="btn-exam-toggle">☰ Билеты ПДД</button>
       <div class="exam-drawer" id="ticket-box">
-        <div style="font-size:11px;font-weight:700;color:#60a5fa;text-transform:uppercase;margin-bottom:6px;">Экзамен ГИБДД · Вопрос №17 (Раздел 19)</div>
-        <div id="ticket-q" style="font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.45;color:#f1f5f9;margin-bottom:10px;"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 42px;gap:8px;margin-top:10px;">
-          <button class="btn on-green" id="btn-ticket-check" style="justify-content:center;">Ответить</button>
-          <button class="btn on-blue" id="btn-ticket-new" style="justify-content:center;">Следующий</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#60a5fa;text-transform:uppercase;margin-bottom:6px;">
+          <span>Экзамен ГИБДД · Раздел 19</span>
+          <span id="ticket-score" style="color:#94a3b8;">Счёт: 0 / 0</span>
+        </div>
+        <div id="ticket-q" style="font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.45;color:#f1f5f9;margin-bottom:10px;"></div>
+        <div style="display:grid;grid-template-columns:1fr 42px;gap:8px;margin-top:10px;">
+          <button class="btn on-blue" id="btn-ticket-new" style="justify-content:center;">Следующий вопрос →</button>
           <button class="btn" id="btn-ticket-close" style="justify-content:center;">✕</button>
         </div>
       </div>
@@ -127,16 +130,22 @@
       </div>
 
       <div class="sec">
-        <div class="sec-head"><span>Время и погода</span><span>Окружение</span></div>
+        <div class="sec-head"><span>Время, место и погода</span><span>Окружение</span></div>
         <div class="seg" id="time-seg" style="margin-bottom:6px;">
           <button data-val="day">День</button>
           <button class="active" data-val="night">Ночь</button>
+          <button data-val="tunnel">Тоннель</button>
         </div>
-        <div class="seg" id="weather-seg">
+        <div class="seg" id="weather-seg" style="margin-bottom:6px;">
           <button class="active" data-val="clear">Ясно</button>
           <button data-val="fog">Туман</button>
           <button data-val="rain">Дождь</button>
           <button data-val="snow">Снег</button>
+        </div>
+        <div class="seg" id="pos-seg">
+          <button class="active" data-val="road">В движении</button>
+          <button data-val="stop">Остановка</button>
+          <button data-val="shoulder">На обочине</button>
         </div>
       </div>
 
@@ -168,7 +177,7 @@
         <div class="grid">
           <button class="btn" id="btn-pos"><span>Габариты и номер</span><span class="led"></span></button>
           <button class="btn" id="btn-fog-r"><span>Задний ПТФ</span><span class="led"></span></button>
-          <button class="btn" id="btn-brake"><span>Стоп-сигнал</span><span class="led"></span></button>
+          <button class="btn" id="btn-brake"><span>Стоп-сигнал (удерж.)</span><span class="led"></span></button>
           <button class="btn" id="btn-rev"><span>Задний ход</span><span class="led"></span></button>
         </div>
       </div>
