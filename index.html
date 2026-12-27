@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ПДД РФ — Раздел 19: 3D-тренажёр световых приборов</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Onest:wght@500;600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f1623;
+      --card: #161f30;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #2563eb;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Onest", system-ui, sans-serif; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); user-select: none; }
+    .layout { display: grid; width: 100vw; height: 100vh; grid-template-columns: 1fr 370px; }
+    @media (max-width: 920px), (orientation: portrait) {
+      .layout { grid-template-columns: 1fr; grid-template-rows: 58vh 42vh; }
+    }
+    .stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    #viewport { width: 100%; height: 100%; display: block; }
+    .pdd-bar {
+      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 5;
+      padding: 10px 14px; border-radius: 10px;
+      background: rgba(11, 17, 29, 0.92); border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.35;
+      pointer-events: none;
+    }
+    .pdd-bar.ok { border-color: rgba(16, 185, 129, 0.5); }
+    .pdd-bar.warn { border-color: rgba(245, 158, 11, 0.75); background: rgba(38, 24, 5, 0.94); }
+    .pdd-bar.danger { border-color: rgba(239, 68, 68, 0.85); background: rgba(48, 10, 14, 0.94); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--green); }
+    .pdd-bar.warn .dot { background: var(--amber); }
+    .pdd-bar.danger .dot { background: var(--red); }
+    .sidebar {
+      background: var(--panel); border-left: 1px solid var(--border);
+      padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; z-index: 10;
+    }
+    @media (max-width: 920px), (orientation: portrait) {
+      .sidebar { border-left: none; border-top: 1px solid var(--border); padding: 10px 10px 76px 10px; gap: 8px; }
+      .pdd-bar { font-size: 12px; padding: 8px 10px; }
+    }
+    .title h1 { font-size: 15px; font-weight: 700; }
+    .title p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .sec { background: var(--card); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 9px; }
+    .sec-head { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 7px; display: flex; justify-content: space-between; }
+    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: rgba(0,0,0,0.3); padding: 3px; border-radius: 8px; }
+    .seg button { background: transparent; border: none; color: var(--muted); padding: 6px 4px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .seg button.active { background: var(--blue); color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .btn {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; text-align: left; gap: 6px;
+    }
+    .led { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.2); flex-shrink: 0; }
+    .btn.on-green { background: rgba(16,185,129,0.22); border-color: var(--green); }
+    .btn.on-green .led { background: var(--green); }
+    .btn.on-blue { background: rgba(37,99,235,0.28); border-color: #3b82f6; }
+    .btn.on-blue .led { background: #60a5fa; }
+    .btn.on-amber { background: rgba(245,158,11,0.24); border-color: var(--amber); }
+    .btn.on-amber .led { background: var(--amber); }
+    .btn.on-red { background: rgba(239,68,68,0.26); border-color: var(--red); }
+    .btn.on-red .led { background: var(--red); }
+    @media (min-width: 921px) and (orientation: landscape) {
+      .layout { grid-template-columns: 1fr 440px; }
+      .sidebar { padding: 16px; gap: 12px; }
+      .title h1 { font-size: 18px; }
+      .title p { font-size: 13px; }
+      .sec { padding: 12px; }
+      .sec-head { font-size: 12px; margin-bottom: 9px; }
+      .seg button, .btn { padding: 11px 12px; font-size: 14px; border-radius: 9px; }
+      .pdd-bar { font-size: 15px; padding: 12px 16px; right: 210px; }
+    }
+    .exam-fab {
+      position: absolute; top: 12px; right: 12px; z-index: 8;
+      background: #1d4ed8; color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+    @media (max-width: 920px), (orientation: portrait) {
+      .pdd-bar { right: 145px; }
+      .exam-fab { padding: 8px 11px; font-size: 12px; }
+    }
+    .exam-drawer {
+      position: absolute; bottom: 12px; right: 12px; left: 12px; margin: 0 auto; z-index: 9;
+      width: min(94vw, 440px); background: rgba(15, 22, 35, 0.96);
+      border: 1px solid rgba(59, 130, 246, 0.5); border-radius: 12px;
+      padding: 12px; display: none; box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    }
+  </style>
+  <script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+  <div class="layout">
+    <div class="stage">
+      <div id="viewport"></div>
+      <div class="pdd-bar ok" id="pdd-bar">
+        <div class="dot"></div>
+        <div id="pdd-msg">Выберите режим освещения и погоду для проверки по ПДД РФ.</div>
+      </div>
+      <button class="exam-fab" id="btn-exam-toggle">☰ Билеты ПДД</button>
+      <div class="exam-drawer" id="ticket-box">
+        <div style="font-size:11px;font-weight:700;color:#60a5fa;text-transform:uppercase;margin-bottom:6px;">Экзамен ГИБДД · Вопрос №17 (Раздел 19)</div>
+        <div id="ticket-q" style="font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.45;color:#f1f5f9;margin-bottom:10px;"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 42px;gap:8px;margin-top:10px;">
+          <button class="btn on-green" id="btn-ticket-check" style="justify-content:center;">Ответить</button>
+          <button class="btn on-blue" id="btn-ticket-new" style="justify-content:center;">Следующий</button>
+          <button class="btn" id="btn-ticket-close" style="justify-content:center;">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="title">
+        <h1>ПДД РФ · Раздел 19 · 3D-тренажёр</h1>
+        <p>Внешние световые приборы и звуковые сигналы</p>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><span>Время и погода</span><span>Окружение</span></div>
+        <div class="seg" id="time-seg" style="margin-bottom:6px;">
+          <button data-val="day">День</button>
+          <button class="active" data-val="night">Ночь</button>
+        </div>
+        <div class="seg" id="weather-seg">
+          <button class="active" data-val="clear">Ясно</button>
+          <button data-val="fog">Туман</button>
+          <button data-val="rain">Дождь</button>
+          <button data-val="snow">Снег</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><span>Камера</span><span>Ракурс</span></div>
+        <div class="seg" id="cam-seg" style="margin-bottom:6px;">
+          <button class="active" data-val="free">360°</button>
+          <button data-val="cabin">Салон</button>
+          <button data-val="front">Перед</button>
+          <button data-val="rear">Зад</button>
+        </div>
+        <button class="btn" id="btn-xray" style="width:100%;">
+          <span>Каркас кузова (детализация)</span><span class="led"></span>
+        </button>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><span>Передняя оптика</span><span>Фары</span></div>
+        <div class="grid">
+          <button class="btn" id="btn-drl"><span>ДХО</span><span class="led"></span></button>
+          <button class="btn" id="btn-low"><span>Ближний свет</span><span class="led"></span></button>
+          <button class="btn" id="btn-high"><span>Дальний свет</span><span class="led"></span></button>
+          <button class="btn" id="btn-fog-f"><span>Передние ПТФ</span><span class="led"></span></button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><span>Задняя оптика</span><span>Фонари</span></div>
+        <div class="grid">
+          <button class="btn" id="btn-pos"><span>Габариты и номер</span><span class="led"></span></button>
+          <button class="btn" id="btn-fog-r"><span>Задний ПТФ</span><span class="led"></span></button>
+          <button class="btn" id="btn-brake"><span>Стоп-сигнал</span><span class="led"></span></button>
+          <button class="btn" id="btn-rev"><span>Задний ход</span><span class="led"></span></button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><span>Сигналы</span><span>Управление</span></div>
+        <div class="grid">
+          <button class="btn" id="btn-left"><span>Поворот левый</span><span class="led"></span></button>
+          <button class="btn" id="btn-right"><span>Поворот правый</span><span class="led"></span></button>
+          <button class="btn" id="btn-hazard"><span>Аварийка</span><span class="led"></span></button>
+          <button class="btn" id="btn-horn"><span>Звуковой сигнал</span><span class="led"></span></button>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
